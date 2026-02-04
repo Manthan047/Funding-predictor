@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funding Predictor | AI-Powered Funding Analysis</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --background-color: #f8f9fa;
+            --card-background: #ffffff;
+            --text-color: #333333;
+            --border-radius: 10px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color), #0056b3);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            margin-bottom: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background-color: var(--card-background);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--secondary-color);
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e9ecef;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background-color: #0056b3;
+        }
+
+        .prediction-result {
+            background-color: var(--success-color);
+            color: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .feature-card {
+            background-color: var(--card-background);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-description {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script>
+        const industrySubverticals = {
+            'Technology': [
+                'SaaS', 'AI/ML', 'Blockchain', 'Cybersecurity', 'IoT', 'Robotics', 
+                'Cloud Computing', 'Data Analytics', 'Mobile Apps', 'Enterprise Software',
+                'AR/VR', 'Gaming', 'DevOps', 'Quantum Computing', 'Edge Computing'
+            ],
+            'Healthcare': [
+                'HealthTech', 'MedTech', 'BioTech', 'Digital Health', 'Telemedicine',
+                'Medical Devices', 'Healthcare Analytics', 'Genomics', 'PharmaTech',
+                'Wellness Tech', 'Mental Health Tech', 'Clinical Trials'
+            ],
+            'Finance': [
+                'FinTech', 'InsurTech', 'WealthTech', 'RegTech', 'Payments',
+                'Banking Tech', 'Cryptocurrency', 'Blockchain Finance', 'Trading Tech',
+                'Financial Analytics', 'Lending Tech', 'Personal Finance'
+            ],
+            'Education': [
+                'EdTech', 'E-Learning', 'Educational Games', 'Learning Management Systems',
+                'Virtual Classrooms', 'Educational Analytics', 'Language Learning',
+                'STEM Education', 'Special Education Tech', 'Corporate Training'
+            ],
+            'E-commerce': [
+                'Retail Tech', 'Marketplace', 'D2C', 'Social Commerce', 'Mobile Commerce',
+                'Subscription Services', 'Inventory Management', 'Supply Chain Tech',
+                'Last Mile Delivery', 'E-commerce Analytics', 'Customer Experience'
+            ],
+            'Real Estate': [
+                'PropTech', 'Smart Buildings', 'Property Management', 'Real Estate Analytics',
+                'Virtual Tours', 'Construction Tech', 'Facility Management',
+                'Property Investment', 'Rental Platforms', 'Real Estate Finance'
+            ],
+            'Manufacturing': [
+                'Industry 4.0', 'Smart Manufacturing', 'Robotics', '3D Printing',
+                'Supply Chain Tech', 'Quality Control', 'Predictive Maintenance',
+                'Digital Twin', 'Manufacturing Analytics', 'Automation'
+            ],
+            'Energy': [
+                'CleanTech', 'Renewable Energy', 'Energy Storage', 'Smart Grid',
+                'Solar Tech', 'Wind Energy', 'Hydrogen Tech', 'Energy Efficiency',
+                'Carbon Capture', 'Energy Trading'
+            ],
+            'Transportation': [
+                'Mobility Tech', 'Electric Vehicles', 'Autonomous Vehicles',
+                'Logistics Tech', 'Fleet Management', 'Public Transit Tech',
+                'Last Mile Delivery', 'Transportation Analytics', 'Smart Traffic'
+            ],
+            'Agriculture': [
+                'AgTech', 'Precision Agriculture', 'Vertical Farming', 'Smart Irrigation',
+                'Crop Monitoring', 'Livestock Tech', 'Farm Management', 'Agricultural Drones',
+                'Soil Analysis', 'Supply Chain'
+            ]
+        };
+
+        function updateSubverticals() {
+            const industrySelect = document.getElementById('industry');
+            const subverticalSelect = document.getElementById('subvertical');
+            const selectedIndustry = industrySelect.value;
+
+            // Clear existing options
+            subverticalSelect.innerHTML = '<option value="">Select SubVertical</option>';
+
+            // Add new options based on selected industry
+            if (selectedIndustry && industrySubverticals[selectedIndustry]) {
+                industrySubverticals[selectedIndustry].forEach(subvertical => {
+                    const option = document.createElement('option');
+                    option.value = subvertical;
+                    option.textContent = subvertical;
+                    subverticalSelect.appendChild(option);
+                });
+            }
+        }
+
+        // Add event listener when the page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            const industrySelect = document.getElementById('industry');
+            industrySelect.addEventListener('change', updateSubverticals);
+        });
+    </script>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-chart-line"></i> Funding Predictor</h1>
+            
+
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-industry feature-icon"></i>
+                <h3 class="feature-title">Industry Analysis</h3>
+                <p class="feature-description">Advanced industry-specific funding predictions</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-chart-bar feature-icon"></i>
+                <h3 class="feature-title">Data-Driven</h3>
+                <p class="feature-description">Based on historical funding data</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-bolt feature-icon"></i>
+                <h3 class="feature-title">Real-Time</h3>
+                <p class="feature-description">Instant predictions with high accuracy</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <form action="/predict" method="post">
+                <div class="form-group">
+                    <label for="industry">Industry Vertical</label>
+                    <select name="industry" id="industry" required onchange="updateSubverticals()">
+                        <option value="">Select Industry</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Education">Education</option>
+                        <option value="E-commerce">E-commerce</option>
+                        <option value="Real Estate">Real Estate</option>
+                        <option value="Manufacturing">Manufacturing</option>
+                        <option value="Energy">Energy</option>
+                        <option value="Transportation">Transportation</option>
+                        <option value="Agriculture">Agriculture</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="subvertical">SubVertical</label>
+                    <select name="subvertical" id="subvertical" required>
+                        <option value="">Select SubVertical</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="city">City Location</label>
+                    <select name="city" id="city" required>
+                        <option value="">Select City</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Bangalore">Bangalore</option>
+                        <option value="Hyderabad">Hyderabad</option>
+                        <option value="Chennai">Chennai</option>
+                        <option value="Kolkata">Kolkata</option>
+                        <option value="Pune">Pune</option>
+                        <option value="Ahmedabad">Ahmedabad</option>
+                        <option value="Jaipur">Jaipur</option>
+                        <option value="Surat">Surat</option>
+                        <option value="Lucknow">Lucknow</option>
+                        <option value="Kanpur">Kanpur</option>
+                        <option value="Nagpur">Nagpur</option>
+                        <option value="Indore">Indore</option>
+                        <option value="Thane">Thane</option>
+                        <option value="Bhopal">Bhopal</option>
+                        <option value="Visakhapatnam">Visakhapatnam</option>
+                        <option value="Patna">Patna</option>
+                        <option value="Vadodara">Vadodara</option>
+                        <option value="Ghaziabad">Ghaziabad</option>
+                        <option value="Ludhiana">Ludhiana</option>
+                        <option value="Agra">Agra</option>
+                        <option value="Nashik">Nashik</option>
+                        <option value="Faridabad">Faridabad</option>
+                        <option value="Aurangabad">Aurangabad</option>
+                        <option value="Rajkot">Rajkot</option>
+                        <option value="Meerut">Meerut</option>
+                        <option value="Jabalpur">Jabalpur</option>
+                        <option value="Gwalior">Gwalior</option>
+                        <option value="Coimbatore">Coimbatore</option>
+                        <option value="Vijayawada">Vijayawada</option>
+                        <option value="Madurai">Madurai</option>
+                        <option value="Guwahati">Guwahati</option>
+                        <option value="Chandigarh">Chandigarh</option>
+                        <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+                        <option value="Kochi">Kochi</option>
+                        <option value="Bhubaneswar">Bhubaneswar</option>
+                        <option value="Dehradun">Dehradun</option>
+                        <option value="Mangalore">Mangalore</option>
+                        <option value="Raipur">Raipur</option>
+                        <option value="Kota">Kota</option>
+                        <option value="Jamshedpur">Jamshedpur</option>
+                        <option value="Allahabad">Allahabad</option>
+                        <option value="Amritsar">Amritsar</option>
+                        <option value="Varanasi">Varanasi</option>
+                        <option value="Ranchi">Ranchi</option>
+                        <option value="Howrah">Howrah</option>
+                        <option value="Gandhinagar">Gandhinagar</option>
+                        <option value="Noida">Noida</option>
+                        <option value="Gurgaon">Gurgaon</option>
+                        <option value="Navi Mumbai">Navi Mumbai</option>
+                        <option value="Thiruchirappalli">Thiruchirappalli</option>
+                        <option value="Kozhikode">Kozhikode</option>
+                        <option value="Tirupur">Tirupur</option>
+                        <option value="Salem">Salem</option>
+                        <option value="Warangal">Warangal</option>
+                        <option value="Mysore">Mysore</option>
+                        <option value="Tirunelveli">Tirunelveli</option>
+                        <option value="Bareilly">Bareilly</option>
+                        <option value="Aligarh">Aligarh</option>
+                        <option value="Moradabad">Moradabad</option>
+                        <option value="Solapur">Solapur</option>
+                        <option value="Srinagar">Srinagar</option>
+                        <option value="Jammu">Jammu</option>
+                        <option value="Shimla">Shimla</option>
+                        <option value="Panaji">Panaji</option>
+                        <option value="Pondicherry">Pondicherry</option>
+                        <option value="Port Blair">Port Blair</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="investment_type">Investment Type</label>
+                    <select name="investment_type" id="investment_type" required>
+                        <option value="">Select Investment Type</option>
+                        <option value="Seed">Seed</option>
+                        <option value="Pre-Seed">Pre-Seed</option>
+                        <option value="Series A">Series A</option>
+                        <option value="Series B">Series B</option>
+                        <option value="Series C">Series C</option>
+                        <option value="Series D">Series D</option>
+                        <option value="Series E">Series E</option>
+                        <option value="Bridge">Bridge</option>
+                        <option value="Convertible Note">Convertible Note</option>
+                        <option value="SAFE">SAFE</option>
+                        <option value="Revenue Based">Revenue Based</option>
+                        <option value="Venture Debt">Venture Debt</option>
+                        <option value="Private Equity">Private Equity</option>
+                        <option value="IPO">IPO</option>
+                        <option value="M&A">M&A</option>
+                        <option value="Crowdfunding">Crowdfunding</option>
+                        <option value="Angel">Angel</option>
+                        <option value="Accelerator">Accelerator</option>
+                        <option value="Incubator">Incubator</option>
+                        <option value="Strategic">Strategic</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="year">Year</label>
+                    <input type="number" name="year" id="year" min="2020" max="2030" value="2024" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="month">Month</label>
+                    <input type="number" name="month" id="month" min="1" max="12" value="4" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="day">Day</label>
+                    <input type="number" name="day" id="day" min="1" max="31" value="20" required>
+                </div>
+
+                <button type="submit" class="btn">
+                    <i class="fas fa-calculator"></i> Predict Funding Amount
+                </button>
+            </form>
+
+            {% if prediction_text %}
+            <div class="prediction-result">
+                <i class="fas fa-dollar-sign"></i> {{ prediction_text }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p> Funding prediction | Last updated: 2024</p>
+            <p>© 2024 Funding Predictor. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
